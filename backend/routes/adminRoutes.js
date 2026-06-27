@@ -6,6 +6,7 @@ import {
   approveDoctor,
   getAllPatients,
   getAllAppointments,
+  getAllUsers,
 } from "../controllers/adminController.js";
 
 import {
@@ -15,9 +16,7 @@ import {
 
 const router = express.Router();
 
-// ================================
-// ADMIN DASHBOARD
-// ================================
+// Dashboard
 router.get(
   "/dashboard",
   protect,
@@ -25,9 +24,15 @@ router.get(
   getDashboard
 );
 
-// ================================
-// ALL DOCTORS
-// ================================
+// All Users
+router.get(
+  "/users",
+  protect,
+  authorizeRoles("admin"),
+  getAllUsers
+);
+
+// Doctors
 router.get(
   "/doctors",
   protect,
@@ -35,9 +40,7 @@ router.get(
   getAllDoctors
 );
 
-// ================================
-// APPROVE DOCTOR
-// ================================
+// Approve Doctor
 router.put(
   "/approve/:id",
   protect,
@@ -45,9 +48,7 @@ router.put(
   approveDoctor
 );
 
-// ================================
-// ALL PATIENTS
-// ================================
+// Patients
 router.get(
   "/patients",
   protect,
@@ -55,9 +56,7 @@ router.get(
   getAllPatients
 );
 
-// ================================
-// ALL APPOINTMENTS
-// ================================
+// Appointments
 router.get(
   "/appointments",
   protect,

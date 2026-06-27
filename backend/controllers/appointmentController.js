@@ -1,7 +1,8 @@
 import Appointment from "../models/Appointment.js";
+import Doctor from "../models/Doctor.js";
 
 // =========================
-// BOOK APPOINTMENT (PATIENT - FROM JWT)
+// BOOK APPOINTMENT
 // =========================
 export const bookAppointment = async (req, res) => {
   try {
@@ -29,7 +30,7 @@ export const bookAppointment = async (req, res) => {
 };
 
 // =========================
-// GET PATIENT APPOINTMENTS
+// PATIENT APPOINTMENTS
 // =========================
 export const getPatientAppointments = async (req, res) => {
   try {
@@ -44,12 +45,22 @@ export const getPatientAppointments = async (req, res) => {
 };
 
 // =========================
-// GET DOCTOR APPOINTMENTS
+// DOCTOR APPOINTMENTS
 // =========================
 export const getDoctorAppointments = async (req, res) => {
   try {
+    const doctor = await Doctor.findOne({
+      userId: req.user.id,
+    });
+
+    if (!doctor) {
+      return res.status(404).json({
+        message: "Doctor not found",
+      });
+    }
+
     const appointments = await Appointment.find({
-      doctorId: req.user.id,
+      doctorId: doctor._id,
     }).populate("patientId", "name email");
 
     res.json(appointments);
@@ -66,15 +77,19 @@ export const cancelAppointment = async (req, res) => {
     const appointment = await Appointment.findById(req.params.id);
 
     if (!appointment) {
-      return res.status(404).json({ message: "Appointment not found" });
+      return res.status(404).json({
+        message: "Appointment not found",
+      });
     }
 
-    // only owner can cancel
     if (appointment.patientId.toString() !== req.user.id) {
-      return res.status(403).json({ message: "Not allowed" });
+      return res.status(403).json({
+        message: "Not allowed",
+      });
     }
 
     appointment.status = "cancelled";
+
     await appointment.save();
 
     res.json({
